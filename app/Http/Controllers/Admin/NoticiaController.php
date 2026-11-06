@@ -13,14 +13,14 @@ class NoticiaController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Admin/Noticias/Index', [
+        return Inertia::render('Admin/noticias/index', [
             'noticias' => Noticia::latest()->paginate(10),
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('Admin/Noticias/Create');
+        return Inertia::render('Admin/noticias/create');
     }
 
     public function store(Request $request)
@@ -32,6 +32,8 @@ class NoticiaController extends Controller
 
         if ($request->hasFile('imagem')) {
             $dados['imagem'] = $request->file('imagem')->store('noticias', 'public');
+        } else {
+            unset($dados['imagem']);
         }
 
         unset($dados['publicado']);
@@ -42,7 +44,7 @@ class NoticiaController extends Controller
 
     public function edit(Noticia $noticia)
     {
-        return Inertia::render('Admin/Noticias/Edit', [
+        return Inertia::render('Admin/noticias/edit', [
             'noticia' => $noticia,
         ]);
     }
@@ -84,11 +86,11 @@ class NoticiaController extends Controller
     private function validar(Request $request): array
     {
         return $request->validate([
-            'titulo'   => 'required|string|max:255',
-            'resumo'   => 'nullable|string|max:500',
-            'conteudo' => 'required|string',
-            'imagem'   => 'nullable|image|max:2048',
-            'publicado'=> 'nullable|boolean',
+            'titulo'    => 'required|string|max:255',
+            'resumo'    => 'nullable|string|max:500',
+            'conteudo'  => 'required|string',
+            'imagem'    => 'nullable|image|max:2048',
+            'publicado' => 'nullable|boolean',
         ]);
     }
 
