@@ -33,11 +33,18 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-    public function share(Request $request): array
-    {
-        return [
-            ...parent::share($request),
-            //
-        ];
-    }
+  public function share(Request $request): array
+{
+    return [
+        ...parent::share($request),
+        'definicoes' => fn () => \App\Models\Definicao::pluck('valor', 'chave'),
+        'flash' => [
+            'sucesso' => fn () => $request->session()->get('sucesso'),
+        ],
+        'auth' => [
+            'user' => fn () => $request->user()?->only('name', 'email'),
+            'mensagens_novas' => fn () => $request->user() ? \App\Models\Mensagem::where('lida', false)->count() : 0,
+        ],
+    ];
+}
 }

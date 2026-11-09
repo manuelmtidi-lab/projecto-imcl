@@ -11,12 +11,18 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-   
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->web(append: [
-        \App\Http\Middleware\HandleInertiaRequests::class,
-    ]);
-})
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
+        // ✅ Redireciona visitantes não autenticados para a rota admin.login
+        $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
+
+        // ✅ (opcional, mas recomendado) Redireciona utilizadores JÁ autenticados
+        // que tentam aceder a /admin/login de volta ao painel
+        $middleware->redirectUsersTo(fn (Request $request) => route('admin.painel'));
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

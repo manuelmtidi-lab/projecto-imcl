@@ -1,50 +1,68 @@
 import { Link, router, usePage } from '@inertiajs/react';
 
-const links = [
-  { href: '/admin', label: 'Dashboard', exact: true },
-  { href: '/admin/noticias', label: 'Notícias' },
-  { href: '/admin/paginas', label: 'Páginas' },
+const menu = [
+    ['Painel', '/admin'],
+    ['Cursos', '/admin/cursos'],
+    ['Notícias', '/admin/noticias'],
+    ['Professores', '/admin/professores'],
+    ['Alunos', '/admin/alunos'],
+    ['Directores', '/admin/directores'],
+['Outorgas', '/admin/outorgas'],
+['Definições', '/admin/definicoes'],
+['Mensagens', '/admin/mensagens'],
 ];
 
 export default function AdminLayout({ children }) {
-  const { url } = usePage();
-  const caminho = url.split('?')[0];
+    const { flash, auth } = usePage().props;
+    const atual = usePage().url;
 
-  const ativo = l => (l.exact ? caminho === l.href : caminho.startsWith(l.href));
+    return (
+        <div className="flex min-h-screen bg-cinza-claro">
+            <aside className="flex w-60 shrink-0 flex-col bg-preto text-white">
+                <div className="border-b border-white/10 p-5">
+                    <strong className="block text-lg text-amarelo">ITCL</strong>
+                    <small className="text-[#aaa]">Painel de administração</small>
+                </div>
 
-  return (
-    <div className="min-h-screen flex bg-gray-100 text-gray-800">
-      <aside className="w-60 bg-gray-900 text-gray-200 flex flex-col">
-        <div className="px-6 py-5 text-lg font-bold text-white border-b border-gray-700">
-          Administração
+                <nav className="flex-1 p-3">
+                    {menu.map(([nome, href]) => {
+                        const ativo = href === '/admin' ? atual === '/admin' : atual.startsWith(href);
+                        return (
+                            <Link
+                                key={href}
+                                href={href}
+                                className={`mb-1 block rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+                                    ativo ? 'bg-amarelo text-preto' : 'text-white hover:bg-white/10'
+                                }`}
+                            >
+                                {nome}
+                            </Link>
+                        );
+                    })}
+                    <a href="/" target="_blank" className="mt-4 block px-4 py-2 text-sm text-[#aaa] hover:text-amarelo">
+                        Ver site ↗
+                    </a>
+                </nav>
+
+                <div className="border-t border-white/10 p-4 text-sm">
+                    <div className="mb-2 truncate text-[#ccc]">{auth.user?.name}</div>
+                    <button
+                        onClick={() => router.post('/admin/logout')}
+                        className="cursor-pointer font-semibold text-vermelho hover:text-white"
+                    >
+                        Terminar sessão
+                    </button>
+                </div>
+            </aside>
+
+            <main className="flex-1 p-8">
+                {flash?.sucesso && (
+                    <div className="mb-6 rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800">
+                        {flash.sucesso}
+                    </div>
+                )}
+                {children}
+            </main>
         </div>
-
-        <nav className="flex-1 p-3 grid gap-1 content-start">
-          {links.map(l => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`px-3 py-2 rounded ${
-                ativo(l) ? 'bg-blue-800 text-white' : 'hover:bg-gray-800'
-              }`}
-            >
-              {l.label}
-            </Link>
-          ))}
-          <Link href="/" className="px-3 py-2 rounded hover:bg-gray-800">
-            Ver o site ↗
-          </Link>
-        </nav>
-
-        <button
-          onClick={() => router.post('/logout')}
-          className="m-3 px-3 py-2 rounded text-left text-red-300 hover:bg-gray-800"
-        >
-          Sair
-        </button>
-      </aside>
-
-      <main className="flex-1 p-8">{children}</main>
-    </div>
-  );
+    );
 }

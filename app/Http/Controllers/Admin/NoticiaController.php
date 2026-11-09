@@ -11,24 +11,48 @@ use Inertia\Inertia;
 
 class NoticiaController extends Controller
 {
+    private function regras(): array
+    {
+        return [
+            'titulo'       => 'required|string|max:255',
+            'resumo'       => 'required|string|max:500',
+            'conteudo'     => 'nullable|string',
+            'imagem'       => 'nullable|image|max:2048',
+            'publicada_em' => 'required|date',
+            'publicada'    => 'boolean',
+        ];
+    }
+
+    private function slugUnico(string $titulo): string
+    {
+        $base = Str::slug($titulo);
+        $slug = $base;
+        $i = 2;
+
+        while (Noticia::where('slug', $slug)->exists()) {
+            $slug = "$base-$i";
+            $i++;
+        }
+
+        return $slug;
+    }
+
     public function index()
     {
-        return Inertia::render('Admin/noticias/index', [
-            'noticias' => Noticia::latest()->paginate(10),
+        return Inertia::render('admin/noticias/index', [
+            'noticias' => Noticia::orderByDesc('publicada_em')->orderByDesc('id')->paginate(10),
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('Admin/noticias/create');
+        return Inertia::render('admin/noticias/form', ['noticia' => null]);
     }
 
     public function store(Request $request)
     {
-        $dados = $this->validar($request);
-
-        $dados['slug'] = $this->gerarSlug($dados['titulo']);
-        $dados['publicado_em'] = $request->boolean('publicado') ? now() : null;
+        $dados = $request->validate($this->regras());
+        $dados['slug'] = $this->slugUnico($dados['titulo']);
 
         if ($request->hasFile('imagem')) {
             $dados['imagem'] = $request->file('imagem')->store('noticias', 'public');
@@ -36,27 +60,19 @@ class NoticiaController extends Controller
             unset($dados['imagem']);
         }
 
-        unset($dados['publicado']);
         Noticia::create($dados);
 
-        return redirect('/admin/noticias');
+        return redirect('/admin/noticias')->with('sucesso', 'Notícia criada.');
     }
 
     public function edit(Noticia $noticia)
     {
-        return Inertia::render('Admin/noticias/edit', [
-            'noticia' => $noticia,
-        ]);
+        return Inertia::render('admin/noticias/form', ['noticia' => $noticia]);
     }
 
     public function update(Request $request, Noticia $noticia)
     {
-        $dados = $this->validar($request);
-
-        $dados['slug'] = $this->gerarSlug($dados['titulo'], $noticia->id);
-        $dados['publicado_em'] = $request->boolean('publicado')
-            ? ($noticia->publicado_em ?? now())
-            : null;
+        $dados = $request->validate($this->regras());
 
         if ($request->hasFile('imagem')) {
             if ($noticia->imagem) {
@@ -67,10 +83,9 @@ class NoticiaController extends Controller
             unset($dados['imagem']);
         }
 
-        unset($dados['publicado']);
         $noticia->update($dados);
 
-        return redirect('/admin/noticias');
+        return redirect('/admin/noticias')->with('sucesso', 'Notícia actualizada.');
     }
 
     public function destroy(Noticia $noticia)
@@ -78,34 +93,9 @@ class NoticiaController extends Controller
         if ($noticia->imagem) {
             Storage::disk('public')->delete($noticia->imagem);
         }
+
         $noticia->delete();
 
-        return redirect('/admin/noticias');
-    }
-
-    private function validar(Request $request): array
-    {
-        return $request->validate([
-            'titulo'    => 'required|string|max:255',
-            'resumo'    => 'nullable|string|max:500',
-            'conteudo'  => 'required|string',
-            'imagem'    => 'nullable|image|max:2048',
-            'publicado' => 'nullable|boolean',
-        ]);
-    }
-
-    private function gerarSlug(string $titulo, ?int $ignorarId = null): string
-    {
-        $base = Str::slug($titulo);
-        $slug = $base;
-        $i = 1;
-
-        while (Noticia::where('slug', $slug)
-            ->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))
-            ->exists()) {
-            $slug = $base . '-' . $i++;
-        }
-
-        return $slug;
+        return redirect('/admin/noticias')->with('sucesso', 'Notícia apagada.');
     }
 }

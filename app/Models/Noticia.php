@@ -6,13 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Noticia extends Model
 {
-    protected $fillable = [
-        'titulo',
-        'slug',  
-        'resumo',
-        'conteudo',
-        'imagem',
-        'publicado_em'
-    ];
-    protected $casts = ['publicado_em' => 'datetime'];
+     protected $table = 'noticias';
+    protected $fillable = ['titulo','slug','resumo','conteudo','imagem','publicada_em','publicada'];
+    protected $casts = ['publicada' => 'boolean', 'publicada_em' => 'date'];
 }
