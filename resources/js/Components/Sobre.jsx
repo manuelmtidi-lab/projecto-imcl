@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import { usePage } from '@inertiajs/react';
 
 export default function Sobre() {
@@ -26,11 +27,7 @@ export default function Sobre() {
                         </ul>
                     )}
                 </div>
-                <img
-                    src="/assets/logo.png"
-                    alt="Identidade visual do ITCL"
-                    className="rounded-2xl shadow-xl"
-                />
+                <Logo alt="Identidade visual do ITCL" className="rounded-2xl shadow-xl" />
             </div>
         </section>
     );

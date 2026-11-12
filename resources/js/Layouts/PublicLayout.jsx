@@ -1,49 +1,72 @@
 import { useEffect, useState } from 'react';
-import { usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
+import Logo from '../Components/Logo';
 
+// [rótulo, id da secção]
 const links = [
-    ['Início', '/#inicio'],
-    ['Sobre', '/#sobre'],
-    ['Cursos', '/#cursos'],
-    ['Diretores', '/#diretores'],
-    ['Professores', '/#professores'],
-    ['Alunos', '/#alunos'],
-    ['Outorgas', '/#outorgas'],
-    ['Notícias', '/#noticias'],
+    ['Início', 'inicio'],
+    ['Sobre', 'sobre'],
+    ['Cursos', 'cursos'],
+    ['Diretores', 'diretores'],
+    ['Professores', 'professores'],
+    ['Alunos', 'alunos'],
+    ['Outorgas', 'outorgas'],
+    ['Notícias', 'noticias'],
 ];
 
+// Rola até à secção, descontando a altura do cabeçalho fixo
+function rolarPara(id) {
+    if (id === 'inicio') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+    }
+
+    const el = document.getElementById(id);
+    if (!el) return false;
+
+    const alturaCabecalho = document.querySelector('header')?.offsetHeight ?? 80;
+    const topo = el.getBoundingClientRect().top + window.scrollY - alturaCabecalho;
+    window.scrollTo({ top: Math.max(topo, 0), behavior: 'smooth' });
+    return true;
+}
+
 export default function PublicLayout({ children }) {
-    const { definicoes } = usePage().props;
     const [aberto, setAberto] = useState(false);
     const [mostrarTopo, setMostrarTopo] = useState(false);
 
+    // Botão "voltar ao topo"
     useEffect(() => {
         const onScroll = () => setMostrarTopo(window.scrollY > 500);
         window.addEventListener('scroll', onScroll);
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
+    // Se a página abrir com #secção no endereço, rola até lá
+    useEffect(() => {
+        const id = window.location.hash.replace('#', '');
+        if (id) setTimeout(() => rolarPara(id), 150);
+    }, []);
+
+    // Clique num link de secção: rola na página inicial ou vai para ela primeiro
+    const irPara = (e, id) => {
+        e.preventDefault();
+        setAberto(false);
+
+        if (window.location.pathname === '/') {
+            rolarPara(id);
+            window.history.replaceState(null, '', `/#${id}`);
+        } else {
+            router.visit('/', { onFinish: () => setTimeout(() => rolarPara(id), 200) });
+        }
+    };
+
     return (
         <div className="leading-relaxed text-[#333]">
-            {/* Barra superior */}
-            <div className="bg-preto text-sm text-[#eee]">
-                <div className="mx-auto flex w-[min(1200px,92%)] flex-wrap items-center justify-between gap-1 px-4 py-2">
-                    <span>📍 Luanda, Angola</span>
-                    <span>
-                        ✉{' '}
-                        <a href={`mailto:${definicoes.email}`} className="text-amarelo">
-                            {definicoes.email}
-                        </a>{' '}
-                        • ☎ {definicoes.telefone}
-                    </span>
-                </div>
-            </div>
-
             {/* Cabeçalho */}
             <header className="sticky top-0 z-50 bg-white shadow-md">
                 <div className="relative mx-auto flex w-[min(1200px,92%)] items-center justify-between px-4 py-2">
-                    <a href="/#inicio" className="flex items-center gap-3">
-                        <img src="/assets/logo.png" alt="Logo ITCL" className="w-[74px]" />
+                    <a href="/#inicio" onClick={(e) => irPara(e, 'inicio')} className="flex items-center gap-3">
+                        <Logo alt="Logo ITCL" className="w-[74px]" />
                         <span>
                             <strong className="block text-lg text-preto">ITCL</strong>
                             <small className="font-semibold tracking-wide text-vermelho">
@@ -66,11 +89,11 @@ export default function PublicLayout({ children }) {
                         }`}
                     >
                         <ul className="flex flex-col gap-1 p-4 lg:flex-row lg:items-center lg:gap-6 lg:p-0">
-                            {links.map(([nome, href]) => (
-                                <li key={href}>
+                            {links.map(([nome, id]) => (
+                                <li key={id}>
                                     <a
-                                        href={href}
-                                        onClick={() => setAberto(false)}
+                                        href={`/#${id}`}
+                                        onClick={(e) => irPara(e, id)}
                                         className="group relative block px-4 py-2 text-sm font-semibold text-white hover:text-vermelho lg:px-1 lg:py-1 lg:text-preto"
                                     >
                                         {nome}
@@ -81,7 +104,7 @@ export default function PublicLayout({ children }) {
                             <li>
                                 <a
                                     href="/#contactos"
-                                    onClick={() => setAberto(false)}
+                                    onClick={(e) => irPara(e, 'contactos')}
                                     className="block rounded-md bg-vermelho px-4 py-2 text-center text-sm font-semibold text-white hover:bg-vermelho-esc"
                                 >
                                     Contactos
@@ -96,33 +119,14 @@ export default function PublicLayout({ children }) {
 
             {/* Rodapé */}
             <footer className="bg-preto text-[#bbb]">
-                <div className="mx-auto grid w-[min(1200px,92%)] gap-8 px-4 py-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
+                <div className="mx-auto grid w-[min(1200px,92%)] gap-8 px-4 py-12 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr]">
                     <div>
-                        <img
-                            src="/assets/logo.png"
-                            alt="ITCL"
-                            className="mb-4 w-[120px] rounded-lg bg-white p-1.5"
-                        />
+                        <Logo className="mb-4 w-[120px] rounded-lg bg-white p-1.5" />
                         <p className="text-sm">
                             Instituto Técnico Comercial de Luanda — Educação técnica de qualidade desde a fundação.
                         </p>
                     </div>
-                    <div>
-                        <h4 className="mb-4 font-bold text-amarelo">Navegação</h4>
-                        <ul className="space-y-2 text-sm">
-                            {links.slice(1, 6).map(([nome, href]) => (
-                                <li key={href}><a href={href} className="hover:text-amarelo">{nome}</a></li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="mb-4 font-bold text-amarelo">Informações</h4>
-                        <ul className="space-y-2 text-sm">
-                            <li><a href="/#outorgas" className="hover:text-amarelo">Outorgas de finalistas</a></li>
-                            <li><a href="/#noticias" className="hover:text-amarelo">Notícias</a></li>
-                            <li><a href="/#contactos" className="hover:text-amarelo">Contactos</a></li>
-                        </ul>
-                    </div>
+                    
                 </div>
                 <div className="border-t border-[#2a2a2a] p-4 text-center text-xs text-[#777]">
                     © {new Date().getFullYear()} Instituto Técnico Comercial de Luanda. Todos os direitos reservados.
@@ -131,7 +135,8 @@ export default function PublicLayout({ children }) {
 
             {/* Voltar ao topo */}
             <a
-                href="#inicio"
+                href="/#inicio"
+                onClick={(e) => irPara(e, 'inicio')}
                 aria-label="Voltar ao topo"
                 className={`fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-vermelho text-xl text-white shadow-lg transition-opacity ${
                     mostrarTopo ? 'opacity-100' : 'pointer-events-none opacity-0'

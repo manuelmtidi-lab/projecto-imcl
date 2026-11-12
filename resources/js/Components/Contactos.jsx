@@ -1,10 +1,13 @@
 import { useForm, usePage } from '@inertiajs/react';
-import TituloSecao from './TituloSecao';
 
 const campo =
-    'rounded-lg border-[1.5px] border-[#ccc] px-4 py-3 text-[.95rem] focus:border-vermelho focus:outline-none';
+    'w-full rounded-md border border-[#ccc] bg-white px-3 py-2 text-sm focus:border-vermelho focus:outline-none';
 
 const assuntos = ['Matrículas', 'Informações gerais', 'Parcerias / Estágios', 'Outro assunto'];
+
+function Erro({ msg }) {
+    return msg ? <p className="mt-0.5 text-xs text-vermelho">{msg}</p> : null;
+}
 
 export default function Contactos() {
     const { definicoes, flash } = usePage().props;
@@ -24,88 +27,97 @@ export default function Contactos() {
         ['Endereço', definicoes.endereco],
         ['Telefone', definicoes.telefone],
         ['E-mail', definicoes.email],
-        ['Horário de atendimento', definicoes.horario],
+        ['Horário', definicoes.horario],
     ].filter(([, valor]) => valor);
 
     return (
-        <section id="contactos" className="bg-white py-16">
-            <div className="mx-auto w-[min(1200px,92%)]">
-                <TituloSecao tag="Fale Connosco" titulo="Contactos & Localização" />
-                <div className="grid gap-10 lg:grid-cols-2">
-                    <form onSubmit={enviar} className="flex flex-col gap-3.5">
+        <section id="contactos" className="bg-white py-8">
+            <div className="mx-auto w-[min(1000px,92%)]">
+                {/* Título compacto */}
+                <div className="mb-5 text-center">
+                    <span className="mb-2 inline-block rounded-full bg-vermelho px-3 py-0.5 text-[11px] font-bold uppercase tracking-[2px] text-white">
+                        Fale Connosco
+                    </span>
+                    <h2 className="text-xl font-bold text-preto sm:text-2xl">Contactos &amp; Localização</h2>
+                </div>
+
+                <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
+                    {/* Formulário */}
+                    <form onSubmit={enviar} className="flex flex-col gap-2.5">
                         {flash?.sucesso && (
-                            <div className="rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800">
+                            <div className="rounded-md bg-green-100 px-3 py-2 text-sm font-semibold text-green-800">
                                 {flash.sucesso}
                             </div>
                         )}
 
-                        <div>
-                            <input
-                                type="text"
-                                placeholder="O seu nome completo"
-                                value={data.nome}
-                                onChange={(e) => setData('nome', e.target.value)}
-                                className={`${campo} w-full`}
-                            />
-                            {errors.nome && <p className="mt-1 text-sm text-vermelho">{errors.nome}</p>}
-                        </div>
-
-                        <div>
-                            <input
-                                type="email"
-                                placeholder="O seu e-mail"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                className={`${campo} w-full`}
-                            />
-                            {errors.email && <p className="mt-1 text-sm text-vermelho">{errors.email}</p>}
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                            <div>
+                                <input
+                                    type="text"
+                                    placeholder="O seu nome"
+                                    value={data.nome}
+                                    onChange={(e) => setData('nome', e.target.value)}
+                                    className={campo}
+                                />
+                                <Erro msg={errors.nome} />
+                            </div>
+                            <div>
+                                <input
+                                    type="email"
+                                    placeholder="O seu e-mail"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className={campo}
+                                />
+                                <Erro msg={errors.email} />
+                            </div>
                         </div>
 
                         <div>
                             <select
                                 value={data.assunto}
                                 onChange={(e) => setData('assunto', e.target.value)}
-                                className={`${campo} w-full`}
+                                className={campo}
                             >
                                 <option value="">Assunto</option>
                                 {assuntos.map((a) => (
                                     <option key={a}>{a}</option>
                                 ))}
                             </select>
-                            {errors.assunto && <p className="mt-1 text-sm text-vermelho">{errors.assunto}</p>}
+                            <Erro msg={errors.assunto} />
                         </div>
 
                         <div>
                             <textarea
-                                rows="5"
+                                rows="3"
                                 placeholder="A sua mensagem"
                                 value={data.mensagem}
                                 onChange={(e) => setData('mensagem', e.target.value)}
-                                className={`${campo} w-full`}
+                                className={`${campo} resize-none`}
                             />
-                            {errors.mensagem && <p className="mt-1 text-sm text-vermelho">{errors.mensagem}</p>}
+                            <Erro msg={errors.mensagem} />
                         </div>
 
                         <button
                             type="submit"
                             disabled={processing}
-                            className="cursor-pointer rounded-lg bg-amarelo px-6 py-3 font-bold text-preto transition hover:bg-amarelo-esc disabled:opacity-60"
+                            className="cursor-pointer self-start rounded-md bg-amarelo px-6 py-2 text-sm font-bold text-preto transition hover:bg-amarelo-esc disabled:opacity-60"
                         >
-                            {processing ? 'A enviar...' : 'Enviar Mensagem'}
+                            {processing ? 'A enviar...' : 'Enviar mensagem'}
                         </button>
                     </form>
 
-                    <div>
-                        {info.map(([titulo, valor]) => (
-                            <div
-                                key={titulo}
-                                className="mb-4 rounded-lg border-l-[5px] border-amarelo bg-white px-5 py-4 shadow-md"
-                            >
-                                <strong className="block text-preto">{titulo}</strong>
-                                <span className="text-sm text-[#555]">{valor}</span>
-                            </div>
-                        ))}
-                    </div>
+                    {/* Informações */}
+                    {info.length > 0 && (
+                        <dl className="rounded-lg border-l-4 border-amarelo bg-cinza-claro px-4 py-3 text-sm">
+                            {info.map(([titulo, valor]) => (
+                                <div key={titulo} className="border-b border-[#e2e2e2] py-2 first:pt-0 last:border-0 last:pb-0">
+                                    <dt className="text-xs font-bold uppercase tracking-wide text-[#777]">{titulo}</dt>
+                                    <dd className="text-preto">{valor}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
                 </div>
             </div>
         </section>

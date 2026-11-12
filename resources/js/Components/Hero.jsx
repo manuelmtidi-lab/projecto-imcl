@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import { usePage } from '@inertiajs/react';
 
 // Palavras entre *asteriscos* ficam a amarelo, como o "líderes" do protótipo
@@ -47,11 +48,7 @@ export default function Hero() {
                 </div>
 
                 <div className="rounded-2xl border border-amarelo/35 bg-white/5 p-5 text-center">
-                    <img
-                        src="/assets/logo.png"
-                        alt="ITCL - Logótipo oficial"
-                        className="mx-auto mb-4 w-[min(320px,80%)] drop-shadow-2xl"
-                    />
+                    <Logo alt="ITCL - Logótipo oficial" className="mx-auto mb-4 w-[min(320px,80%)] drop-shadow-2xl" />
                     {definicoes.hero_frase && (
                         <blockquote className="border-l-4 border-amarelo pl-3.5 text-left italic text-[#eee]">
                             “{definicoes.hero_frase}”

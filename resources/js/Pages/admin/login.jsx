@@ -1,3 +1,4 @@
+import Logo from '../../Components/Logo';
 import { Head, useForm } from '@inertiajs/react';
 
 const campo =
@@ -20,7 +21,7 @@ export default function Login() {
             <Head title="Entrar" />
             <div className="flex min-h-screen items-center justify-center bg-preto p-4">
                 <form onSubmit={enviar} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
-                    <img src="/assets/logo.png" alt="ITCL" className="mx-auto mb-4 w-24" />
+                    <Logo alt="ITCL" className="mx-auto mb-4 w-24" />
                     <h1 className="mb-6 text-center text-xl font-bold text-preto">Painel de administração</h1>
 
                     <div className="mb-4">
