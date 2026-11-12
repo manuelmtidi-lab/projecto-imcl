@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap");
 
 @source '../js';
 @source '../views';
@@ -15,4 +16,31 @@
 
 html {
     scroll-behavior: smooth;
+}
+
+
+
+
+@theme {
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-sans: "Inter", sans-serif;
+
+    --color-brand-yellow: #e8c200;
+    --color-brand-yellow-dark: #c8a800;
+    --color-brand-red: #c8181a;
+    --color-brand-red-dark: #a81416;
+
+    --color-ink: #1a1a1a;
+    --color-paper: #f9f9f7;
+    --color-line: #ebebeb;
+    --color-line-strong: #e5e5e3;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply font-sans bg-paper text-ink;
+    }
 }
