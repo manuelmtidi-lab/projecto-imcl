@@ -196,11 +196,13 @@ const PERGUNTAS = [
     ]],
 ];
 
-const PAGINAS = ["sobre", "direcao", "docentes", "outorgas", "galeria", "cursos", "comparar", "simulador", "inscricoes", "honra", "calendario", "noticias", "comunicados", "contactos"];
+const PAGINAS = ["sobre", "docentes", "galeria", "cursos", "comparar", "simulador", "inscricoes", "honra", "calendario", "noticias", "comunicados", "contactos"];
 
 // Menu agrupado: [título, página] ou [título, [[subtítulo, página]]]
 const MENU = [
-    ["Instituto", [["Sobre", "sobre"], ["Direção", "direcao"], ["Docentes", "docentes"], ["Outorgas", "outorgas"], ["Galeria", "galeria"]]],
+    ["Instituto", "sobre"],
+    ["Docentes", "docentes"],
+    ["Galeria", "galeria"],
     ["Cursos", [["Todos os cursos", "cursos"], ["Comparar cursos", "comparar"], ["Que curso é para mim?", "simulador"]]],
     ["Inscrições", "inscricoes"],
     ["Alunos", [["Quadro de honra", "honra"], ["Calendário", "calendario"]]],
@@ -706,6 +708,25 @@ function Logo() {
     return erro ? <span className="lt">ITCL</span> : <img src="/logo_itcl.png" alt="Logo ITCL" onError={() => setErro(true)} />;
 }
 
+// Banner da página do Instituto: foto do diretor como fundo e o "Sobre" por cima.
+function BannerInstituto({ diretor, sobre, ir }) {
+    const [erro, setErro] = useState(false);
+    return (
+        <header className="pgh dh">
+            {diretor[3] && !erro && <img className="dh-img" src={diretor[3]} alt="" onError={() => setErro(true)} />}
+            <div className="dh-ov" aria-hidden="true" />
+            <div className="w">
+                <div className="dh-tx">
+                    <small>Sobre o ITCL</small>
+                    <h1>{sobre.texto}</h1>
+                    <p className="as"><a className="bt" href="#cursos" onClick={(e) => ir(e, "cursos")}>Conhecer os cursos</a></p>
+                </div>
+            </div>
+        </header>
+    );
+}
+
+// Cartão com a mensagem do diretor (fica na secção da Direção).
 function MensagemDiretor({ diretor, mensagem }) {
     return (
         <article className="md">
@@ -723,7 +744,6 @@ function MensagemDiretor({ diretor, mensagem }) {
     );
 }
 
-const INSTITUTO = MENU[0][1];
 
 const num = (k) => String(k + 1).padStart(2, "0");
 
@@ -843,6 +863,8 @@ background:var(--bg);color:var(--fg);font:16px/1.6 Manrope,system-ui,sans-serif;
 .itcl .st div{padding:20px 24px;border-right:1px solid var(--ln)}.itcl .st div:last-child{border:0}
 .itcl .st b{display:block;font:var(--hw) clamp(1.4rem,3.5vw,2.4rem)/1 var(--hf);letter-spacing:var(--hl)}
 .itcl .st span{font-size:13px;color:var(--mut)}
+.itcl .st i.si{display:grid;place-items:center;width:34px;height:34px;margin-bottom:10px;color:var(--r);border:1px solid var(--ln);font-style:normal}
+.itcl .st i.si svg{width:18px;height:18px}
 .itcl section{padding:80px 0;border-top:1px solid var(--ln)}
 .itcl .pgh+section{border-top:0;padding-top:52px}
 .itcl .pgh+footer{border-top:0}
@@ -912,7 +934,7 @@ background:var(--bg);color:var(--fg);font:16px/1.6 Manrope,system-ui,sans-serif;
 .itcl .ct h3{font-size:1.6rem}
 .itcl .ct div{color:var(--fg)}
 .itcl .ct small{color:var(--mut);letter-spacing:.08em}
-@media(max-width:780px){.itcl .sb{grid-template-columns:1fr}.itcl .st div{padding:14px}}
+@media(max-width:780px){.itcl .sb{grid-template-columns:1fr}.itcl .st div{padding:14px}.itcl .st i.si{width:28px;height:28px;margin-bottom:6px}.itcl .st i.si svg{width:15px;height:15px}}
 .itcl .c.cp{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .itcl .cp .cv{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:var(--k);color:var(--y);overflow:hidden}
 .itcl .cp .cv::before{content:"";position:absolute;inset:-30%;background:radial-gradient(35% 40% at var(--gx) 30%,rgba(255,222,0,.5),transparent),radial-gradient(35% 40% at 85% 85%,rgba(217,35,46,.55),transparent);transition:transform .6s}
@@ -1033,6 +1055,22 @@ background:var(--bg);color:var(--fg);font:16px/1.6 Manrope,system-ui,sans-serif;
 .itcl .fm label{display:grid;gap:5px;font-size:13px;font-weight:600}
 .itcl .fm input,.itcl .fm select,.itcl .fm textarea{width:100%;font:16px Manrope,system-ui,sans-serif;padding:10px 12px;border:1px solid #bdbdb7;border-radius:12px;background:#fff;color:var(--fg)}
 .itcl .fm .bt{border:0;cursor:pointer;margin:0;font:600 14px Manrope,system-ui,sans-serif;padding:13px}
+/* Banner do diretor: foto de fundo, mensagem legível por cima */
+.itcl .pgh.dh{display:flex;align-items:flex-end;min-height:min(92vh,760px);padding:150px 0 70px;background:var(--k);color:#fff;border-bottom:0}
+.itcl .pgh.dh::before{display:none}
+.itcl .dh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.itcl .dh-ov{position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,20,20,.45),rgba(20,20,20,.1) 55%,rgba(20,20,20,.25))}
+.itcl .pgh.dh .w{display:block;width:100%}
+.itcl .dh-tx{max-width:700px;padding:30px 34px;background:rgba(20,20,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}
+.itcl .dh-tx small{display:inline-block;margin-bottom:14px;padding:6px 14px;border-radius:99px;background:var(--grad,linear-gradient(90deg,#FFDE00,#ee6a1f,#D9232E));color:#fff;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.itcl .pgh.dh h1{max-width:none;margin:0 0 16px;color:#fff;font-size:clamp(1.3rem,2.6vw,2rem);font-weight:600;letter-spacing:-.03em;line-height:1.3}
+.itcl .pgh.dh p{max-width:58ch;margin:0 0 12px;color:rgba(255,255,255,.88);font-size:1.02rem}
+.itcl .dh-tx ul{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.itcl .dh-tx li{border-top:3px solid var(--y);padding-top:10px}
+.itcl .dh-tx li strong,.itcl .dh-tx li span{display:block}
+.itcl .dh-tx li span{font-size:.88rem;color:rgba(255,255,255,.75);line-height:1.45}
+.itcl .pgh.dh p.as{margin:22px 0 0}
+@media(max-width:860px){.itcl .pgh.dh{min-height:0;padding:120px 0 48px}.itcl .dh-tx{padding:22px 20px}.itcl .dh-tx ul{grid-template-columns:1fr}}
 .itcl .md{display:grid;grid-template-columns:300px 1fr;gap:44px;align-items:start;margin-bottom:72px;padding:36px;background:var(--card);border:1px solid var(--ln);border-radius:var(--rad)}
 .itcl .md figure{margin:0}
 .itcl .md .pic{margin:0 0 14px;background:var(--y);color:var(--k)}
@@ -1309,6 +1347,14 @@ background:var(--bg);color:var(--fg);font:16px/1.6 Manrope,system-ui,sans-serif;
 // [rótulo, número]. Também podes passar a prop `estatisticas` ao componente.
 const ESTATISTICAS = [["alunos", 1200], ["formados", 3500], ["professores", 60]];
 
+// Ícones das contagens da capa.
+const IC_ST = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" };
+const ICONES_ST = {
+    alunos: (<svg viewBox="0 0 24 24" {...IC_ST}><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6" /><circle cx="17.5" cy="9" r="2.4" /><path d="M16.5 14.2c2.6.2 4.5 2.2 4.5 5" /></svg>),
+    formados: (<svg viewBox="0 0 24 24" {...IC_ST}><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9v6" /></svg>),
+    professores: (<svg viewBox="0 0 24 24" {...IC_ST}><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" /><path d="M7 9h6M7 12h4" /></svg>),
+};
+
 // Número que sobe de 0 até ao valor quando a capa aparece.
 function Contador({ fim, ativo }) {
     const [v, setV] = useState(fim);
@@ -1372,7 +1418,9 @@ export default function ITCL({
     useEffect(() => {
         const ler = () => {
             const h = window.location.hash.slice(1);
-            setPag(PAGINAS.includes(h) ? h : null);
+            const antigas = { direcao: "sobre", outorgas: "sobre" }; // endereços antigos
+            const dest = antigas[h] || h;
+            setPag(PAGINAS.includes(dest) ? dest : null);
             setJanela(null);
             setMenu(false);
         };
@@ -1417,14 +1465,12 @@ export default function ITCL({
     const abrirCurso = (c, i) => setJanela({ tipo: "curso", dados: c, i });
     const CAB = {
         cursos: ["Ensino técnico-profissional", cursos.length + " áreas para", "fazer carreira.", "Conhece as áreas de formação do instituto e escolhe o teu caminho.", cursos.length, "cursos técnicos", ["Como me inscrevo", "inscricoes"]],
-        direcao: ["Liderança", "Quem lidera o", "instituto.", "O diretor atual e quem liderou o ITCL ao longo dos anos.", direcao.length, "diretores", null],
         docentes: ["Corpo docente", "Quem ensina no", "ITCL.", "Professores de cada área, dedicados ao ensino técnico.", docentes.length, "docentes", ["Ver os cursos", "cursos"]],
         honra: ["Quadro de honra", "Os alunos que", "se destacam.", "Os destaques de cada ano lectivo, pelo mérito e pelo exemplo.", honra.length, "alunos em destaque", ["Ver o calendário", "calendario"]],
         noticias: ["Notícias", "O que se passa no", "instituto.", "Avisos, eventos e conquistas da comunidade escolar.", noticias.length, "notícias recentes", ["Ver os comunicados", "comunicados"]],
         comunicados: ["Comunicados", "Avisos oficiais da", "direção.", "Informação importante para alunos e encarregados de educação.", comunicados.length, "comunicados", ["Ver as notícias", "noticias"]],
-        outorgas: ["Documentos oficiais", "Autorizações e", "certificações.", "Os documentos que autorizam o funcionamento do instituto e certificam os cursos.", outorgas.length, "documentos oficiais", ["Falar connosco", "contactos"]],
         contactos: ["Fala connosco", "Vem conhecer o", "ITCL.", "Visita-nos, liga ou envia uma mensagem.", "Olá", "estamos para ajudar", ["Como me inscrevo", "inscricoes"]],
-        sobre: ["O instituto", "Conhece o", "ITCL.", "Quem somos, o que fazemos e o que nos orienta.", "ITCL", "Luanda · Angola", ["Conhecer os cursos", "cursos"]],
+        sobre: ["O instituto", "Conhece o", "ITCL.", "Quem somos, quem nos lidera e os documentos que nos autorizam.", "ITCL", "Luanda · Angola", ["Conhecer os cursos", "cursos"]],
         comparar: ["Comparar cursos", "Dois cursos,", "lado a lado.", "Vê as disciplinas e as saídas profissionais de cada um e decide com calma.", 2, "cursos em comparação", ["Ver todos os cursos", "cursos"]],
         simulador: ["Orientação", "Que curso é", "para mim?", "Responde a " + PERGUNTAS.length + " perguntas rápidas e recebe uma sugestão.", PERGUNTAS.length, "perguntas rápidas", ["Ver todos os cursos", "cursos"]],
         inscricoes: ["Inscrições", "O teu lugar no", "ITCL.", "Requisitos, documentos, prazos e passos para a candidatura.", inscricao.passos.length, "passos para entrar", ["Ver os cursos", "cursos"]],
@@ -1466,7 +1512,7 @@ export default function ITCL({
                     <a className="bt o" href="#inscricoes" onClick={(e) => ir(e, "inscricoes")}>Como me inscrevo</a>
                     <div className="st">
                         {estatisticas.map(([nome, n]) => (
-                            <div key={nome}><b><Contador fim={n} ativo={!aberto} /></b><span>{nome}</span></div>
+                            <div key={nome}>{ICONES_ST[nome] && <i className="si">{ICONES_ST[nome]}</i>}<b><Contador fim={n} ativo={!aberto} /></b><span>{nome}</span></div>
                         ))}
                     </div>
                 </div>
@@ -1474,7 +1520,9 @@ export default function ITCL({
 
             <main key={pag} className={aberto ? "rev" : ""} style={{ display: aberto ? "flex" : "none", flexDirection: "column", minHeight: "calc(100vh - 64px)" }}>
 
-            {cab && (
+            {pag === "sobre" && atual && <BannerInstituto diretor={atual} sobre={sobre} ir={ir} />}
+
+            {cab && !(pag === "sobre" && atual) && (
                 <header className="pgh">
                     <svg className="wv" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
                         <defs>
@@ -1491,14 +1539,7 @@ export default function ITCL({
                         <div>
                             <h1>{cab[1]} <em>{cab[2]}</em></h1>
                             <p>{cab[3]}</p>
-                            {INSTITUTO.some((x) => x[1] === pag) ? (
-                                // Páginas do Instituto: links para as outras do mesmo grupo.
-                                <nav className="irm" aria-label="Outras páginas do Instituto">
-                                    {INSTITUTO.filter((x) => x[1] !== pag).map(([t, id]) => <a className="bt" key={id} href={"#" + id} onClick={(e) => ir(e, id)}>{t}</a>)}
-                                </nav>
-                            ) : (
-                                cab[6] && <a className="bt" href={"#" + cab[6][1]} onClick={(e) => ir(e, cab[6][1])}>{cab[6][0]}</a>
-                            )}
+                            {cab[6] && <a className="bt" href={"#" + cab[6][1]} onClick={(e) => ir(e, cab[6][1])}>{cab[6][0]}</a>}
                         </div>
                         <div className="bl" aria-hidden="true"><b>{cab[4]}</b><span>{cab[5]}</span></div>
                     </div>
@@ -1517,22 +1558,6 @@ export default function ITCL({
                 </div></section>
             )}
 
-            {pag === "direcao" && (
-                <section id="direcao"><div className="w">
-                    {atual && <MensagemDiretor diretor={atual} mensagem={mensagemDiretor} />}
-                    <div className="sh"><h2>Ao longo dos anos</h2><p>Quem lidera o instituto hoje e quem o liderou antes.</p></div>
-                    <div className="tl">
-                        {direcao.map((d) => (
-                            <div className={"m" + (d[2] ? " now" : "")} key={d[0]}>
-                                <div className="y">{d[1].slice(0, 4)}</div>
-                                <div className="pic"><Foto src={d[3]} nome={d[0]} /></div>
-                                <strong>{d[0]}</strong><br />
-                                <small>{d[1]}{d[2] ? " · em funções" : ""}</small>
-                            </div>
-                        ))}
-                    </div>
-                </div></section>
-            )}
 
             {pag === "docentes" && (
                 <section id="docentes"><div className="w">
@@ -1572,21 +1597,6 @@ export default function ITCL({
                 </div></section>
             )}
 
-            {pag === "outorgas" && (
-                <section id="outorgas"><div className="w">
-                    <div className="sh"><h2>Outorgas</h2><p>Os documentos oficiais que autorizam e certificam o instituto.</p></div>
-                    <div className="cs">
-                        {outorgas.map((o) => (
-                            <article className="c" key={o[0]}>
-                                <small>{o[1]}</small>
-                                <h3>{o[0]}</h3><p>{o[4]}</p>
-                                <div className="tg"><span>{o[2]}</span><span>{o[3]}</span></div>
-                                {o[5] && <a className="lk" href={o[5]} target="_blank" rel="noopener noreferrer">Ver documento</a>}
-                            </article>
-                        ))}
-                    </div>
-                </div></section>
-            )}
 
             {pag === "comparar" && (
                 <section id="comparar"><div className="w">
@@ -1627,6 +1637,39 @@ export default function ITCL({
                 <section id="sobre"><div className="w">
                     <div className="sh"><h2>Sobre o ITCL</h2></div>
                     <Sobre dados={sobre} identidade={identidade} />
+                </div></section>
+            )}
+
+            {pag === "sobre" && (
+                <section id="direcao"><div className="w">
+                    {atual && <MensagemDiretor diretor={atual} mensagem={mensagemDiretor} />}
+                    <div className="sh"><h2>Direção</h2><p>Quem lidera o instituto hoje e quem o liderou antes.</p></div>
+                    <div className="tl">
+                        {direcao.map((d) => (
+                            <div className={"m" + (d[2] ? " now" : "")} key={d[0]}>
+                                <div className="y">{d[1].slice(0, 4)}</div>
+                                <div className="pic"><Foto src={d[3]} nome={d[0]} /></div>
+                                <strong>{d[0]}</strong><br />
+                                <small>{d[1]}{d[2] ? " · em funções" : ""}</small>
+                            </div>
+                        ))}
+                    </div>
+                </div></section>
+            )}
+
+            {pag === "sobre" && (
+                <section id="outorgas"><div className="w">
+                    <div className="sh"><h2>Outorgas</h2><p>Os documentos oficiais que autorizam e certificam o instituto.</p></div>
+                    <div className="cs">
+                        {outorgas.map((o) => (
+                            <article className="c" key={o[0]}>
+                                <small>{o[1]}</small>
+                                <h3>{o[0]}</h3><p>{o[4]}</p>
+                                <div className="tg"><span>{o[2]}</span><span>{o[3]}</span></div>
+                                {o[5] && <a className="lk" href={o[5]} target="_blank" rel="noopener noreferrer">Ver documento</a>}
+                            </article>
+                        ))}
+                    </div>
                 </div></section>
             )}
 

@@ -1,46 +1,50 @@
-@import 'tailwindcss';
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap");
-
-@source '../js';
-@source '../views';
+@import "tailwindcss";
 
 @theme {
-    --color-amarelo: #FFDE00;
-    --color-amarelo-esc: #E6C400;
-    --color-vermelho: #D9232E;
-    --color-vermelho-esc: #A8121C;
-    --color-preto: #111111;
-    --color-cinza-claro: #f4f4f4;
-    --font-sans: 'Segoe UI', system-ui, Arial, sans-serif;
+  --color-itcl-amarelo: #FFDE00;
+  --color-itcl-vermelho: #D9232E;
+  --color-itcl-laranja: #ee6a1f;
+  --color-itcl-preto: #141414;
+  --color-itcl-fundo: #f0f0ee;
+  --color-itcl-muted: #6a6a66;
+  --color-itcl-borda: #c4c4be;
+
+  --font-display: Fraunces, Georgia, serif;
+  --font-sans: Manrope, system-ui, sans-serif;
+
+  --radius-itcl: 14px;
 }
 
-html {
-    scroll-behavior: smooth;
+/* Só o que o Tailwind não cobre: animações e gradientes reutilizáveis */
+@keyframes bob {
+  50% { transform: translateY(8px); }
 }
 
-
-
-
-@theme {
-    --font-display: "Playfair Display", Georgia, serif;
-    --font-sans: "Inter", sans-serif;
-
-    --color-brand-yellow: #e8c200;
-    --color-brand-yellow-dark: #c8a800;
-    --color-brand-red: #c8181a;
-    --color-brand-red-dark: #a81416;
-
-    --color-ink: #1a1a1a;
-    --color-paper: #f9f9f7;
-    --color-line: #ebebeb;
-    --color-line-strong: #e5e5e3;
+@keyframes ccGiro {
+  to { --a: 360deg; }
 }
 
-@layer base {
-    html {
-        scroll-behavior: smooth;
-    }
-    body {
-        @apply font-sans bg-paper text-ink;
-    }
+@keyframes brilho {
+  to { background-position: -200% 0; }
+}
+
+@keyframes luz {
+  0%, 100% { transform: translate(-8%, -3%) scale(1); }
+  33%      { transform: translate(9%, 5%) scale(1.18); }
+  66%      { transform: translate(2%, 14%) scale(1.06); }
+}
+
+@layer components {
+  .gradiente-itcl {
+    background: linear-gradient(90deg, #FFDE00 0%, #ee6a1f 55%, #D9232E 100%);
+  }
+
+  @layer components {
+  .gradiente-texto {
+    background: linear-gradient(90deg, #FFDE00, #ee6a1f, #D9232E);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
 }
